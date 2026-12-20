@@ -1,0 +1,343 @@
+/* Intentionally basic starter CSS for RepoRevive 90-minute challenge.
+   TODO (Team Member 3): Improve responsive styling for mobile/tablet breakpoints,
+   enhance typography, spacing, empty/error states, and card visual polish. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f6f7f9;
+  color: #222;
+  line-height: 1.5;
+}
+
+a {
+  color: #1a56db;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Navbar */
+.navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #d1d5db;
+  padding: 12px 24px;
+}
+
+.navbar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #111;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 16px;
+}
+
+/* Main layout */
+.main-content {
+  max-width: 1080px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.page-container {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  padding: 20px;
+}
+
+.hero-section {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.section-block {
+  margin-top: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Categories */
+.category-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-item {
+  border: 1px solid #9ca3af;
+  background-color: #f3f4f6;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #9ca3af;
+  padding: 6px 10px;
+  flex: 1;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.filter-bar select {
+  padding: 6px 10px;
+  border: 1px solid #9ca3af;
+}
+
+/* Event List & Cards */
+.event-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.event-card {
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.event-image-placeholder {
+  height: 120px;
+  background-color: #e5e7eb;
+  color: #4b5563;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.event-card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.event-category {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: bold;
+  background: #e5e7eb;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+  align-self: flex-start;
+}
+
+.event-card-body h3 {
+  margin: 4px 0 8px 0;
+  font-size: 1.05rem;
+}
+
+.event-description {
+  font-size: 0.9rem;
+  color: #444;
+  margin-bottom: 10px;
+}
+
+.event-meta p {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.event-card-actions {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary,
+.btn-link {
+  display: inline-block;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: 1px solid #1a56db;
+}
+
+.btn-primary {
+  background-color: #1a56db;
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: #1a56db;
+}
+
+.btn-link {
+  border-color: #9ca3af;
+  background-color: #f9fafb;
+  color: #111;
+}
+
+/* Details & Summary */
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.details-box,
+.summary-box {
+  border: 1px solid #cbd5e1;
+  padding: 16px;
+  background-color: #fafafa;
+  margin-bottom: 16px;
+}
+
+.details-info p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.details-actions {
+  margin-top: 16px;
+}
+
+/* Forms */
+.basic-form {
+  max-width: 520px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: bold;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8px;
+  border: 1px solid #9ca3af;
+  font-size: 0.95rem;
+}
+
+.placeholder-notice {
+  margin-top: 12px;
+  padding: 10px;
+  background-color: #fef3c7;
+  border: 1px solid #f59e0b;
+  font-size: 0.9rem;
+}
+
+/* My Registrations */
+.registrations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.registration-item {
+  border: 1px solid #cbd5e1;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.registration-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Organizer Dashboard */
+.stats-grid {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.stat-box {
+  border: 1px solid #cbd5e1;
+  padding: 14px;
+  flex: 1;
+  background-color: #f9fafb;
+}
+
+.stat-number {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin: 4px 0 0 0;
+}
+
+.basic-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+.basic-table th,
+.basic-table td {
+  border: 1px solid #cbd5e1;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.basic-table th {
+  background-color: #f3f4f6;
+}

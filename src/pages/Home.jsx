@@ -1,0 +1,51 @@
+import { Link } from 'react-router-dom';
+import EventList from '../components/EventList';
+import { EVENT_CATEGORIES } from '../data/events';
+import { getEvents } from '../services/storage';
+
+function Home() {
+  const allEvents = getEvents();
+  const upcomingEvents = allEvents.slice(0, 3);
+
+  return (
+    <div className="page-container">
+      <section className="hero-section">
+        <h1>Campus Event Management System</h1>
+        <p>
+          Discover upcoming college technical symposiums, workshops, hackathons,
+          cultural nights, and sports events in one centralized place.
+        </p>
+        <div className="hero-actions">
+          <Link to="/events" className="btn-primary">
+            Browse All Events
+          </Link>
+          <Link to="/organizer" className="btn-secondary">
+            Organizer Dashboard
+          </Link>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <h2>Sample Event Categories</h2>
+        {/* TODO (Team Member 1): Make category items navigate to /events with pre-selected category filter */}
+        <ul className="category-list">
+          {EVENT_CATEGORIES.map((category) => (
+            <li key={category} className="category-item">
+              {category}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section-block">
+        <div className="section-header">
+          <h2>Upcoming Events</h2>
+          <Link to="/events">View all events</Link>
+        </div>
+        <EventList events={upcomingEvents} />
+      </section>
+    </div>
+  );
+}
+
+export default Home;
