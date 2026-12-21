@@ -1,5 +1,6 @@
+
 import { Link, useParams } from 'react-router-dom';
-import { AlertCircle, Calendar, Clock, MapPin, User, Users } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Users } from 'lucide-react';
 import EventCountdown from '../components/EventCountdown';
 import { getEventById, getEventRegistrationCount } from '../services/storage';
 import { isEventUpcoming } from '../utils/eventTime';
@@ -11,24 +12,16 @@ function EventDetails() {
   if (!event) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <AlertCircle size={32} />
-          <h1>Event Not Found</h1>
-          <p>
-            The requested event (<strong>{id}</strong>) could not be located. It
-            may have been removed or the URL may be incorrect.
-          </p>
-          <Link to="/events" className="btn-primary">
-            Back to Browse Events
-          </Link>
-        </div>
+        <h1>Event Not Found</h1>
+        <p>The requested event could not be located.</p>
+        <Link to="/events">Back to Browse Events</Link>
       </div>
     );
   }
 
-  const registeredCount = getEventRegistrationCount(event.id);
-  const remainingSeats = Math.max(0, event.capacity - registeredCount);
-  const isFull = remainingSeats === 0;
+  const registrationCount = getEventRegistrationCount(event.id);
+  const availableSeats = Math.max(0, event.capacity - registrationCount);
+  const isFull = availableSeats === 0;
   const isUpcoming = isEventUpcoming(event);
 
   return (
@@ -38,14 +31,7 @@ function EventDetails() {
       </Link>
 
       <div className="details-box">
-        <div className="event-card-top">
-          <span className="event-category">{event.category}</span>
-          <span className={`seats-badge ${isFull ? 'seats-full' : ''}`}>
-            <Users size={14} />
-            {isFull ? 'Event Full' : `${remainingSeats} seats remaining`}
-          </span>
-        </div>
-
+        <span className="event-category">{event.category}</span>
         <h1>{event.title}</h1>
         <EventCountdown event={event} variant="panel" />
         <p className="details-description">{event.description}</p>
@@ -66,20 +52,24 @@ function EventDetails() {
           <p>
             <Users size={16} /> <strong>Capacity:</strong> {event.capacity} seats
           </p>
+
           <p>
-            <strong>Registration Status:</strong> {registeredCount} registered /{' '}
-            {remainingSeats} seats remaining
+            <strong>Registrations:</strong> {registrationCount} registered
+          </p>
+
+          <p>
+            <strong>Available Seats:</strong> {availableSeats}
           </p>
         </div>
 
         <div className="details-actions">
           {!isUpcoming ? (
-            <button type="button" className="btn-disabled" disabled>
+            <button className="btn-disabled" disabled>
               Event Ended
             </button>
           ) : isFull ? (
-            <button type="button" className="btn-disabled" disabled>
-              Registration Closed (Event Full)
+            <button className="btn-primary" disabled>
+              Event Full
             </button>
           ) : (
             <Link to={`/register/${event.id}`} className="btn-primary">

@@ -3,34 +3,21 @@ import { sampleEvents, sampleRegistrations } from '../data/events';
 export const EVENTS_STORAGE_KEY = 'campus_events_data';
 export const REGISTRATIONS_STORAGE_KEY = 'campus_registrations_data';
 
-function readStorage(key, seedData) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) {
-      localStorage.setItem(key, JSON.stringify(seedData));
-      return [...seedData];
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [...seedData];
-  } catch {
-    return [...seedData];
-  }
-}
-
-function writeStorage(key, data) {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Retrieve events list from localStorage, seeding with sampleEvents on first load.
  */
 export function getEvents() {
-  return readStorage(EVENTS_STORAGE_KEY, sampleEvents);
+  try {
+    const savedEvents = localStorage.getItem(EVENTS_STORAGE_KEY);
+    if (savedEvents === null) {
+      localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(sampleEvents));
+      return [...sampleEvents];
+    }
+    const parsed = JSON.parse(savedEvents);
+    return Array.isArray(parsed) ? parsed : [...sampleEvents];
+  } catch {
+    return [...sampleEvents];
+  }
 }
 
 /**
@@ -90,12 +77,13 @@ export function saveEvent(newEvent) {
   };
 
   const updatedEvents = [createdEvent, ...events];
-  const saved = writeStorage(EVENTS_STORAGE_KEY, updatedEvents);
 
-  if (!saved) {
+  try {
+    localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(updatedEvents));
+  } catch {
     return {
       success: false,
-      message: 'Could not save event to local storage. Please check browser storage settings.',
+      message: 'Could not save event to local storage.',
     };
   }
 
@@ -108,102 +96,127 @@ export function saveEvent(newEvent) {
 }
 
 /**
- * Retrieve student registrations from localStorage.
+ * Retrieve student registrations.
+ * TODO (Team Member 2): Load registrations from localStorage using REGISTRATIONS_STORAGE_KEY.
  */
+
 export function getRegistrations() {
-  return readStorage(REGISTRATIONS_STORAGE_KEY, sampleRegistrations);
+  const savedRegistrations = localStorage.getItem(REGISTRATIONS_STORAGE_KEY);
+
+  if (savedRegistrations === null) {
+    localStorage.setItem(
+      REGISTRATIONS_STORAGE_KEY,
+      JSON.stringify(sampleRegistrations)
+    );
+    return sampleRegistrations;
+  }
+
+  try {
+    return JSON.parse(savedRegistrations);
+  } catch {
+    return sampleRegistrations;
+  }
 }
 
-/**
- * Check if a student has already registered for a given event by email or roll number.
- */
-export function isDuplicateRegistration(eventId, email, rollNumber) {
-  const normalizedEmail = (email || '').trim().toLowerCase();
-  const normalizedRoll = (rollNumber || '').trim().toUpperCase();
 
-  return getRegistrations().some((reg) => {
-    if (reg.eventId !== eventId) return false;
-    const regEmail = (reg.email || '').trim().toLowerCase();
-    const regRoll = (reg.rollNumber || '').trim().toUpperCase();
+/**
+ * Check if a student has already registered for a given event.
+ * TODO (Team Member 2): Compare email and/or rollNumber against saved registrations for eventId.
+ */
+
+export function isDuplicateRegistration(eventId, email, rollNumber) {
+  const registrations = getRegistrations();
+
+  return registrations.some((reg) => {
     return (
-      (normalizedEmail && regEmail === normalizedEmail) ||
-      (normalizedRoll && regRoll === normalizedRoll)
+      reg.eventId === eventId &&
+      (
+        reg.email.toLowerCase() === email.trim().toLowerCase() ||
+        reg.rollNumber.toLowerCase() === rollNumber.trim().toLowerCase()
+      )
     );
   });
 }
 
+
 /**
- * Save a new student event registration after checking capacity and duplicates.
+ * Save a new student event registration.
+ * TODO (Team Member 2): Validate duplicate registration, generate an ID/timestamp,
+ * and append the registration to localStorage under REGISTRATIONS_STORAGE_KEY.
  */
+
 export function saveRegistration(registrationData) {
-  const event = getEventById(registrationData?.eventId);
+  const event = getEventById(registrationData.eventId);
+
   if (!event) {
     return {
       success: false,
-      message: 'The selected event could not be found.',
+      message: 'Event not found.',
     };
   }
 
-  const currentCount = getEventRegistrationCount(event.id);
-  if (currentCount >= event.capacity) {
+  if (
+    isDuplicateRegistration(
+      registrationData.eventId,
+      registrationData.email,
+      registrationData.rollNumber
+    )
+  ) {
     return {
       success: false,
-      message: 'This event has reached full capacity. Registration is closed.',
-    };
-  }
-
-  const studentName = registrationData?.studentName?.trim() || '';
-  const email = registrationData?.email?.trim() || '';
-  const rollNumber = registrationData?.rollNumber?.trim().toUpperCase() || '';
-  const department = registrationData?.department?.trim() || '';
-  const yearOfStudy = registrationData?.yearOfStudy?.trim() || '';
-
-  if (isDuplicateRegistration(event.id, email, rollNumber)) {
-    return {
-      success: false,
-      message:
-        'A registration with this email or roll number already exists for this event.',
+      message: 'You have already registered for this event.',
     };
   }
 
   const registrations = getRegistrations();
+
+  if (registrations.filter(
+    (reg) => reg.eventId === registrationData.eventId
+  ).length >= event.capacity) {
+    return {
+      success: false,
+      message: 'Sorry, this event is full.',
+    };
+  }
+
   const newRegistration = {
+    ...registrationData,
     id: `reg-${Date.now()}`,
-    eventId: event.id,
     eventTitle: event.title,
     eventDate: event.date,
     eventVenue: event.venue,
-    studentName,
-    email,
-    rollNumber,
-    department,
-    yearOfStudy,
-    status: 'Confirmed',
-    registeredAt: new Date().toISOString().split('T')[0],
+    status: 'Registered',
+    registeredAt: new Date().toISOString(),
   };
 
-  const updatedRegistrations = [newRegistration, ...registrations];
-  const saved = writeStorage(REGISTRATIONS_STORAGE_KEY, updatedRegistrations);
+  const updatedRegistrations = [
+    ...registrations,
+    newRegistration,
+  ];
 
-  if (!saved) {
-    return {
-      success: false,
-      message: 'Could not save registration to local storage.',
-    };
-  }
+  localStorage.setItem(
+    REGISTRATIONS_STORAGE_KEY,
+    JSON.stringify(updatedRegistrations)
+  );
 
   return {
     success: true,
+    message: 'Registration successful!',
     registration: newRegistration,
-    registrations: updatedRegistrations,
-    message: 'Registration confirmed successfully.',
   };
 }
 
+
 /**
- * Count total registrations for a specific event dynamically from localStorage.
+ * Count total registrations for a specific event.
+ * TODO (Team Member 2 / Team Member 3): Compute dynamic count from persisted registrations.
  */
+
 export function getEventRegistrationCount(eventId) {
   const registrations = getRegistrations();
-  return registrations.filter((reg) => reg.eventId === eventId).length;
+
+  return registrations.filter(
+    (reg) => reg.eventId === eventId
+  ).length;
 }
+
