@@ -1,25 +1,32 @@
 import { Link, useParams } from 'react-router-dom';
-import { Calendar, Clock, MapPin, User, Users } from 'lucide-react';
+import { AlertCircle, Calendar, Clock, MapPin, User, Users } from 'lucide-react';
 import { getEventById, getEventRegistrationCount } from '../services/storage';
 
 function EventDetails() {
   const { id } = useParams();
   const event = getEventById(id);
 
-  // TODO (Team Member 1 / Team Member 2): Improve error state UI when event ID does not exist
   if (!event) {
     return (
       <div className="page-container">
-        <h1>Event Not Found</h1>
-        <p>The requested event could not be located.</p>
-        <Link to="/events">Back to Browse Events</Link>
+        <div className="error-state">
+          <AlertCircle size={32} />
+          <h1>Event Not Found</h1>
+          <p>
+            The requested event (<strong>{id}</strong>) could not be located. It
+            may have been removed or the URL may be incorrect.
+          </p>
+          <Link to="/events" className="btn-primary">
+            Back to Browse Events
+          </Link>
+        </div>
       </div>
     );
   }
 
-  // TODO (Team Member 2): Compute dynamic registration count and remaining seats from LocalStorage
-  const sampleRegistrationCount = getEventRegistrationCount(event.id);
-  const availableSeatsPlaceholder = event.capacity - sampleRegistrationCount;
+  const registeredCount = getEventRegistrationCount(event.id);
+  const remainingSeats = Math.max(0, event.capacity - registeredCount);
+  const isFull = remainingSeats === 0;
 
   return (
     <div className="page-container">
@@ -28,7 +35,14 @@ function EventDetails() {
       </Link>
 
       <div className="details-box">
-        <span className="event-category">{event.category}</span>
+        <div className="event-card-top">
+          <span className="event-category">{event.category}</span>
+          <span className={`seats-badge ${isFull ? 'seats-full' : ''}`}>
+            <Users size={14} />
+            {isFull ? 'Event Full' : `${remainingSeats} seats remaining`}
+          </span>
+        </div>
+
         <h1>{event.title}</h1>
         <p className="details-description">{event.description}</p>
 
@@ -49,16 +63,21 @@ function EventDetails() {
             <Users size={16} /> <strong>Capacity:</strong> {event.capacity} seats
           </p>
           <p>
-            <strong>Registration Info (Sample):</strong> {sampleRegistrationCount} registered /{' '}
-            {availableSeatsPlaceholder} seats remaining (static placeholder)
+            <strong>Registration Status:</strong> {registeredCount} registered /{' '}
+            {remainingSeats} seats remaining
           </p>
         </div>
 
-        {/* TODO (Team Member 2): Disable registration button if event is full or user is already registered */}
         <div className="details-actions">
-          <Link to={`/register/${event.id}`} className="btn-primary">
-            Register for Event
-          </Link>
+          {isFull ? (
+            <button type="button" className="btn-disabled" disabled>
+              Registration Closed (Event Full)
+            </button>
+          ) : (
+            <Link to={`/register/${event.id}`} className="btn-primary">
+              Register for Event
+            </Link>
+          )}
         </div>
       </div>
     </div>

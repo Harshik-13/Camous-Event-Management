@@ -26,15 +26,18 @@ function Home() {
       </section>
 
       <section className="section-block">
-        <h2>Sample Event Categories</h2>
-        {/* TODO (Team Member 1): Make category items navigate to /events with pre-selected category filter */}
-        <ul className="category-list">
+        <h2>Event Categories</h2>
+        <div className="category-list">
           {EVENT_CATEGORIES.map((category) => (
-            <li key={category} className="category-item">
+            <Link
+              key={category}
+              to={`/events?category=${encodeURIComponent(category)}`}
+              className="category-item"
+            >
               {category}
-            </li>
+            </Link>
           ))}
-        </ul>
+        </div>
       </section>
 
       <section className="section-block">
