@@ -1,11 +1,27 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import EventList from '../components/EventList';
 import { EVENT_CATEGORIES } from '../data/events';
 import { getEvents } from '../services/storage';
 
 function Home() {
-  const allEvents = getEvents();
-  const upcomingEvents = allEvents.slice(0, 3);
+  const allEvents = useMemo(() => getEvents(), []);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map();
+    for (const event of allEvents) {
+      counts.set(event.category, (counts.get(event.category) || 0) + 1);
+    }
+    return counts;
+  }, [allEvents]);
+
+  const upcomingEvents = useMemo(
+    () =>
+      [...allEvents]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 3),
+    [allEvents]
+  );
 
   return (
     <div className="page-container">
@@ -34,7 +50,7 @@ function Home() {
               to={`/events?category=${encodeURIComponent(category)}`}
               className="category-item"
             >
-              {category}
+              {category} ({categoryCounts.get(category) || 0})
             </Link>
           ))}
         </div>

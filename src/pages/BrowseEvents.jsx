@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import EventList from '../components/EventList';
 import { EVENT_CATEGORIES } from '../data/events';
-import { getEvents } from '../services/storage';
+import { getEvents, getRegistrations } from '../services/storage';
 
 function BrowseEvents() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -14,8 +14,17 @@ function BrowseEvents() {
       : 'All';
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState('date-asc');
+  const [openOnly, setOpenOnly] = useState(false);
 
   const events = useMemo(() => getEvents(), []);
+  const registrationCounts = useMemo(() => {
+    const counts = new Map();
+    for (const reg of getRegistrations()) {
+      counts.set(reg.eventId, (counts.get(reg.eventId) || 0) + 1);
+    }
+    return counts;
+  }, []);
 
   const handleCategoryChange = (e) => {
     const category = e.target.value;
@@ -28,17 +37,26 @@ function BrowseEvents() {
 
   const handleResetFilters = () => {
     setSearchTerm('');
+    setSortBy('date-asc');
+    setOpenOnly(false);
     setSearchParams({});
   };
 
   const displayedEvents = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
 
-    return events.filter((event) => {
+    const filtered = events.filter((event) => {
       const matchesCategory =
         selectedCategory === 'All' || event.category === selectedCategory;
 
       if (!matchesCategory) return false;
+
+      if (openOnly) {
+        const remainingSeats =
+          event.capacity - (registrationCounts.get(event.id) || 0);
+        if (remainingSeats <= 0) return false;
+      }
+
       if (!query) return true;
 
       return (
@@ -48,7 +66,19 @@ function BrowseEvents() {
         event.organizer.toLowerCase().includes(query)
       );
     });
-  }, [events, searchTerm, selectedCategory]);
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'date-desc') {
+        return b.date.localeCompare(a.date);
+      }
+      if (sortBy === 'seats-desc') {
+        const aRemaining = a.capacity - (registrationCounts.get(a.id) || 0);
+        const bRemaining = b.capacity - (registrationCounts.get(b.id) || 0);
+        return bRemaining - aRemaining;
+      }
+      return a.date.localeCompare(b.date);
+    });
+  }, [events, registrationCounts, searchTerm, selectedCategory, sortBy, openOnly]);
 
   return (
     <div className="page-container">
@@ -65,6 +95,16 @@ function BrowseEvents() {
             placeholder="Search by title, description, venue, or organizer..."
             aria-label="Search events"
           />
+          {searchTerm && (
+            <button
+              type="button"
+              className="search-clear-btn"
+              onClick={() => setSearchTerm('')}
+              aria-label="Clear search"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
         <select
@@ -79,6 +119,25 @@ function BrowseEvents() {
             </option>
           ))}
         </select>
+
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort events"
+        >
+          <option value="date-asc">Soonest Date</option>
+          <option value="date-desc">Latest Date</option>
+          <option value="seats-desc">Most Seats Available</option>
+        </select>
+
+        <label className="open-only-toggle">
+          <input
+            type="checkbox"
+            checked={openOnly}
+            onChange={(e) => setOpenOnly(e.target.checked)}
+          />
+          Hide full events
+        </label>
       </div>
 
       <p className="results-count">
@@ -87,6 +146,7 @@ function BrowseEvents() {
 
       <EventList
         events={displayedEvents}
+        registrationCounts={registrationCounts}
         emptyMessage="No campus events match your current search or category filter."
         onReset={handleResetFilters}
       />

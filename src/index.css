@@ -165,6 +165,8 @@ a:hover {
 /* Filter bar */
 .filter-bar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin: 16px 0 8px;
 }
@@ -177,7 +179,35 @@ a:hover {
   border-radius: 6px;
   padding: 8px 12px;
   flex: 1;
+  min-width: 220px;
   background-color: #ffffff;
+}
+
+.search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.search-clear-btn:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.open-only-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #374151;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .search-box:focus-within {

@@ -4,14 +4,20 @@ import { CalendarX2 } from 'lucide-react';
 import EventCard from './EventCard';
 import { getRegistrations } from '../services/storage';
 
-function EventList({ events, emptyMessage = 'No events to display.', onReset }) {
+function EventList({
+  events,
+  registrationCounts: providedCounts,
+  emptyMessage = 'No events to display.',
+  onReset,
+}) {
   const registrationCounts = useMemo(() => {
+    if (providedCounts) return providedCounts;
     const counts = new Map();
     for (const reg of getRegistrations()) {
       counts.set(reg.eventId, (counts.get(reg.eventId) || 0) + 1);
     }
     return counts;
-  }, [events]);
+  }, [events, providedCounts]);
 
   if (!events || events.length === 0) {
     return (
