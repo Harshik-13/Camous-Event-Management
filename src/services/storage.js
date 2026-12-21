@@ -17,6 +17,13 @@ function readStorage(key, seedData) {
   }
 }
 
+function generateId(prefix) {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
 function writeStorage(key, data) {
   try {
     localStorage.setItem(key, JSON.stringify(data));
@@ -78,7 +85,7 @@ export function saveEvent(newEvent) {
 
   const events = getEvents();
   const createdEvent = {
-    id: `evt-${Date.now()}`,
+    id: generateId('evt'),
     title,
     description,
     category,
@@ -158,6 +165,13 @@ export function saveRegistration(registrationData) {
   const department = registrationData?.department?.trim() || '';
   const yearOfStudy = registrationData?.yearOfStudy?.trim() || '';
 
+  if (!studentName || !email || !rollNumber || !department || !yearOfStudy) {
+    return {
+      success: false,
+      message: 'Please fill in all required registration fields.',
+    };
+  }
+
   if (isDuplicateRegistration(event.id, email, rollNumber)) {
     return {
       success: false,
@@ -168,7 +182,7 @@ export function saveRegistration(registrationData) {
 
   const registrations = getRegistrations();
   const newRegistration = {
-    id: `reg-${Date.now()}`,
+    id: generateId('reg'),
     eventId: event.id,
     eventTitle: event.title,
     eventDate: event.date,

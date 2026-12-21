@@ -14,7 +14,7 @@ function Register() {
   const [selectedEventId, setSelectedEventId] = useState(
     () => id || events[0]?.id || ''
   );
-  const [countRefresh, setCountRefresh] = useState(0);
+  const [, setCountRefresh] = useState(0);
 
   const event = id ? getEventById(id) : getEventById(selectedEventId);
 
@@ -51,7 +51,7 @@ function Register() {
     );
   }
 
-  const registeredCount = countRefresh >= 0 ? getEventRegistrationCount(event.id) : 0;
+  const registeredCount = getEventRegistrationCount(event.id);
   const remainingSeats = Math.max(0, event.capacity - registeredCount);
 
   return (

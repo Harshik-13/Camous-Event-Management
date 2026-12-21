@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EVENT_CATEGORIES } from '../data/events';
 import {
-  getEventRegistrationCount,
   getEvents,
   getRegistrations,
   saveEvent,
@@ -22,6 +21,13 @@ const INITIAL_EVENT_FORM = {
 function OrganizerDashboard() {
   const [events, setEvents] = useState(() => getEvents());
   const [registrations] = useState(() => getRegistrations());
+  const registrationCounts = useMemo(() => {
+    const counts = new Map();
+    for (const reg of registrations) {
+      counts.set(reg.eventId, (counts.get(reg.eventId) || 0) + 1);
+    }
+    return counts;
+  }, [registrations]);
   const [newEvent, setNewEvent] = useState(INITIAL_EVENT_FORM);
   const [errors, setErrors] = useState({});
   const [formNotice, setFormNotice] = useState(null);
@@ -126,7 +132,7 @@ function OrganizerDashboard() {
             </thead>
             <tbody>
               {events.map((event) => {
-                const count = getEventRegistrationCount(event.id);
+                const count = registrationCounts.get(event.id) || 0;
                 const remaining = Math.max(0, event.capacity - count);
                 return (
                   <tr key={event.id}>
