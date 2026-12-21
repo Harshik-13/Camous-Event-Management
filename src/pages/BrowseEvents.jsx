@@ -1,19 +1,57 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import EventList from '../components/EventList';
 import { EVENT_CATEGORIES } from '../data/events';
 import { getEvents } from '../services/storage';
 
 function BrowseEvents() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category');
+  const validInitialCategory =
+    initialCategory && EVENT_CATEGORIES.includes(initialCategory)
+      ? initialCategory
+      : 'All';
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState(validInitialCategory);
 
-  const events = getEvents();
+  const events = useMemo(() => getEvents(), []);
 
-  // TODO (Team Member 1): Implement search filtering across event title, description, venue, and organizer.
-  // TODO (Team Member 1): Implement category filtering when selectedCategory !== 'All'.
-  // Currently, all events are returned unfiltered as a starter placeholder.
-  const displayedEvents = events;
+  const handleCategoryChange = (e) => {
+    const category = e.target.value;
+    setSelectedCategory(category);
+    if (category === 'All') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category });
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('All');
+    setSearchParams({});
+  };
+
+  const displayedEvents = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    return events.filter((event) => {
+      const matchesCategory =
+        selectedCategory === 'All' || event.category === selectedCategory;
+
+      if (!matchesCategory) return false;
+      if (!query) return true;
+
+      return (
+        event.title.toLowerCase().includes(query) ||
+        event.description.toLowerCase().includes(query) ||
+        event.venue.toLowerCase().includes(query) ||
+        event.organizer.toLowerCase().includes(query)
+      );
+    });
+  }, [events, searchTerm, selectedCategory]);
 
   return (
     <div className="page-container">
@@ -27,17 +65,17 @@ function BrowseEvents() {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search events... (TODO: filter not connected)"
+            placeholder="Search by title, description, venue, or organizer..."
             aria-label="Search events"
           />
         </div>
 
         <select
           value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
+          onChange={handleCategoryChange}
           aria-label="Filter by category"
         >
-          <option value="All">All Categories (TODO: filter not connected)</option>
+          <option value="All">All Categories</option>
           {EVENT_CATEGORIES.map((category) => (
             <option key={category} value={category}>
               {category}
@@ -46,7 +84,15 @@ function BrowseEvents() {
         </select>
       </div>
 
-      <EventList events={displayedEvents} />
+      <p className="results-count">
+        Showing {displayedEvents.length} of {events.length} events
+      </p>
+
+      <EventList
+        events={displayedEvents}
+        emptyMessage="No campus events match your current search or category filter."
+        onReset={handleResetFilters}
+      />
     </div>
   );
 }

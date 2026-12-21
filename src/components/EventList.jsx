@@ -1,9 +1,25 @@
+import { Link } from 'react-router-dom';
+import { CalendarX2 } from 'lucide-react';
 import EventCard from './EventCard';
 
-function EventList({ events }) {
-  // TODO (Team Member 1): Implement proper empty state UI and error handling when no events match search/filter
+function EventList({ events, emptyMessage = 'No events to display.', onReset }) {
   if (!events || events.length === 0) {
-    return <p>No events to display.</p>;
+    return (
+      <div className="empty-state">
+        <CalendarX2 size={32} />
+        <h3>No Matching Events Found</h3>
+        <p>{emptyMessage}</p>
+        {onReset ? (
+          <button type="button" className="btn-secondary" onClick={onReset}>
+            Clear Filters
+          </button>
+        ) : (
+          <Link to="/events" className="btn-secondary">
+            Browse All Events
+          </Link>
+        )}
+      </div>
+    );
   }
 
   return (
