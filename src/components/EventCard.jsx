@@ -2,14 +2,15 @@ import { Link } from 'react-router-dom';
 import { Calendar, MapPin, User, Users } from 'lucide-react';
 import { getEventRegistrationCount } from '../services/storage';
 
-function EventCard({ event }) {
+function EventCard({ event, registeredCount }) {
   const shortDescription =
     event.description.length > 100
       ? `${event.description.slice(0, 100).trimEnd()}...`
       : event.description;
 
-  const registeredCount = getEventRegistrationCount(event.id);
-  const remainingSeats = Math.max(0, event.capacity - registeredCount);
+  const currentRegisteredCount =
+    registeredCount ?? getEventRegistrationCount(event.id);
+  const remainingSeats = Math.max(0, event.capacity - currentRegisteredCount);
   const isFull = remainingSeats === 0;
 
   return (

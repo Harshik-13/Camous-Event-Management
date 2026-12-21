@@ -7,20 +7,18 @@ import { getEvents } from '../services/storage';
 
 function BrowseEvents() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCategory = searchParams.get('category');
-  const validInitialCategory =
-    initialCategory && EVENT_CATEGORIES.includes(initialCategory)
-      ? initialCategory
+  const categoryParam = searchParams.get('category');
+  const selectedCategory =
+    categoryParam && EVENT_CATEGORIES.includes(categoryParam)
+      ? categoryParam
       : 'All';
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(validInitialCategory);
 
   const events = useMemo(() => getEvents(), []);
 
   const handleCategoryChange = (e) => {
     const category = e.target.value;
-    setSelectedCategory(category);
     if (category === 'All') {
       setSearchParams({});
     } else {
@@ -30,7 +28,6 @@ function BrowseEvents() {
 
   const handleResetFilters = () => {
     setSearchTerm('');
-    setSelectedCategory('All');
     setSearchParams({});
   };
 

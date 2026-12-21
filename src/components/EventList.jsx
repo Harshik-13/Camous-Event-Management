@@ -1,8 +1,18 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarX2 } from 'lucide-react';
 import EventCard from './EventCard';
+import { getRegistrations } from '../services/storage';
 
 function EventList({ events, emptyMessage = 'No events to display.', onReset }) {
+  const registrationCounts = useMemo(() => {
+    const counts = new Map();
+    for (const reg of getRegistrations()) {
+      counts.set(reg.eventId, (counts.get(reg.eventId) || 0) + 1);
+    }
+    return counts;
+  }, [events]);
+
   if (!events || events.length === 0) {
     return (
       <div className="empty-state">
@@ -25,7 +35,11 @@ function EventList({ events, emptyMessage = 'No events to display.', onReset }) 
   return (
     <div className="event-list">
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <EventCard
+          key={event.id}
+          event={event}
+          registeredCount={registrationCounts.get(event.id) || 0}
+        />
       ))}
     </div>
   );
