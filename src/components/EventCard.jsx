@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, User, Users } from 'lucide-react';
+import { Calendar, CalendarDays, Clock, MapPin, User, Users } from 'lucide-react';
 import { getEventRegistrationCount } from '../services/storage';
 
 function EventCard({ event }) {
@@ -15,7 +15,7 @@ function EventCard({ event }) {
   return (
     <div className="event-card">
       <div className="event-image-placeholder">
-        <span>{event.category} Event</span>
+        <CalendarDays size={40} aria-hidden="true" />
       </div>
 
       <div className="event-card-body">
@@ -33,6 +33,9 @@ function EventCard({ event }) {
         <div className="event-meta">
           <p>
             <Calendar size={14} /> <strong>Date:</strong> {event.date}
+          </p>
+          <p>
+            <Clock size={14} /> <strong>Time:</strong> {event.time}
           </p>
           <p>
             <MapPin size={14} /> <strong>Venue:</strong> {event.venue}

@@ -7,7 +7,7 @@ function EventList({ events, emptyMessage = 'No events to display.', onReset }) 
     return (
       <div className="empty-state">
         <CalendarX2 size={32} />
-        <h3>No Matching Events Found</h3>
+        <h3>No events found</h3>
         <p>{emptyMessage}</p>
         {onReset ? (
           <button type="button" className="btn-secondary" onClick={onReset}>

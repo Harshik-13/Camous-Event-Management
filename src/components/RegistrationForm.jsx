@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
 import {
   getEventRegistrationCount,
   isDuplicateRegistration,
@@ -122,7 +123,8 @@ function RegistrationForm({ event, onSuccess }) {
 
   if (confirmedRegistration) {
     return (
-      <div className="form-success">
+      <div className="form-success" role="status">
+        <CheckCircle2 size={40} aria-hidden="true" />
         <h3>Registration Confirmed</h3>
         <p>
           You are registered for <strong>{confirmedRegistration.eventTitle}</strong>.
@@ -161,6 +163,7 @@ function RegistrationForm({ event, onSuccess }) {
           type="text"
           name="studentName"
           value={formData.studentName}
+          aria-invalid={Boolean(errors.studentName)}
           onChange={handleChange}
           placeholder="Enter full name"
           disabled={isFull}
@@ -175,6 +178,7 @@ function RegistrationForm({ event, onSuccess }) {
           type="email"
           name="email"
           value={formData.email}
+          aria-invalid={Boolean(errors.email)}
           onChange={handleChange}
           placeholder="student@college.edu"
           disabled={isFull}
@@ -189,6 +193,7 @@ function RegistrationForm({ event, onSuccess }) {
           type="text"
           name="rollNumber"
           value={formData.rollNumber}
+          aria-invalid={Boolean(errors.rollNumber)}
           onChange={handleChange}
           placeholder="e.g., CS2024001"
           disabled={isFull}
@@ -203,6 +208,7 @@ function RegistrationForm({ event, onSuccess }) {
           type="text"
           name="department"
           value={formData.department}
+          aria-invalid={Boolean(errors.department)}
           onChange={handleChange}
           placeholder="e.g., Computer Science"
           disabled={isFull}
@@ -216,6 +222,7 @@ function RegistrationForm({ event, onSuccess }) {
           id="yearOfStudy"
           name="yearOfStudy"
           value={formData.yearOfStudy}
+          aria-invalid={Boolean(errors.yearOfStudy)}
           onChange={handleChange}
           disabled={isFull}
         >
@@ -231,7 +238,7 @@ function RegistrationForm({ event, onSuccess }) {
         {isFull ? 'Event Full' : 'Submit Registration'}
       </button>
 
-      {submitError && <p className="form-error">{submitError}</p>}
+      {submitError && <p className="form-error" role="alert">{submitError}</p>}
     </form>
   );
 }

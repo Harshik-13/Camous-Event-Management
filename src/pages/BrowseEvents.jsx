@@ -54,9 +54,11 @@ function BrowseEvents() {
   }, [events, searchTerm, selectedCategory]);
 
   return (
-    <div className="page-container">
-      <h1>Browse Events</h1>
-      <p>Explore upcoming campus events across all departments and clubs.</p>
+    <div className="browse-page">
+      <header className="page-header">
+        <h1>Explore Campus Events</h1>
+        <p>Discover workshops, competitions, cultural programmes and more.</p>
+      </header>
 
       <div className="filter-bar">
         <div className="search-box">
@@ -90,7 +92,7 @@ function BrowseEvents() {
 
       <EventList
         events={displayedEvents}
-        emptyMessage="No campus events match your current search or category filter."
+        emptyMessage="Try changing your search or category."
         onReset={handleResetFilters}
       />
     </div>

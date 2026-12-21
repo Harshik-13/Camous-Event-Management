@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardList } from 'lucide-react';
-import { getRegistrations } from '../services/storage';
+import { getEventById, getRegistrations } from '../services/storage';
 
 function MyRegistrations() {
   const [registrations] = useState(() => getRegistrations());
@@ -10,85 +10,61 @@ function MyRegistrations() {
   return (
     <div className="page-container">
       <h1>My Registrations</h1>
-      <p>View your registered campus events and registration status.</p>
+      <p>Keep track of the campus events you have registered for.</p>
 
       {registrations.length === 0 ? (
         <div className="empty-state">
           <ClipboardList size={32} />
-          <h3>No Registrations Yet</h3>
-          <p>You have not registered for any campus events yet.</p>
+          <h3>You haven't registered for any events yet.</h3>
+          <p>Explore upcoming campus events and find something interesting.</p>
           <Link to="/events" className="btn-primary">
-            Browse Upcoming Events
+            Explore Events
           </Link>
         </div>
       ) : (
         <div className="registrations-list">
-          {registrations.map((reg) => (
-            <div key={reg.id} className="registration-item">
-              <div>
-                <h3>{reg.eventTitle}</h3>
-                <p>
-                  <strong>Date:</strong> {reg.eventDate} | <strong>Venue:</strong>{' '}
-                  {reg.eventVenue}
-                </p>
-                <p>
-                  <strong>Status:</strong>{' '}
-                  <span className="status-badge">{reg.status}</span>
-                </p>
-              </div>
-              <div className="registration-actions">
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() =>
-                    setSelectedRegistration(
-                      selectedRegistration?.id === reg.id ? null : reg
-                    )
-                  }
-                >
-                  {selectedRegistration?.id === reg.id
-                    ? 'Hide Details'
-                    : 'View Details'}
-                </button>
-                <Link to={`/events/${reg.eventId}`} className="btn-link">
-                  Event Page
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+          {registrations.map((reg) => {
+            // Category and time come from the matching event
+            const event = getEventById(reg.eventId);
+            const isOpen = selectedRegistration?.id === reg.id;
 
-      {selectedRegistration && (
-        <div className="details-box registration-details-panel">
-          <h2>Registration Details</h2>
-          <p>
-            <strong>Registration ID:</strong> {selectedRegistration.id}
-          </p>
-          <p>
-            <strong>Event:</strong> {selectedRegistration.eventTitle}
-          </p>
-          <p>
-            <strong>Student Name:</strong> {selectedRegistration.studentName}
-          </p>
-          <p>
-            <strong>Email:</strong> {selectedRegistration.email}
-          </p>
-          <p>
-            <strong>Roll Number:</strong> {selectedRegistration.rollNumber}
-          </p>
-          <p>
-            <strong>Department:</strong> {selectedRegistration.department}
-          </p>
-          <p>
-            <strong>Year of Study:</strong> {selectedRegistration.yearOfStudy}
-          </p>
-          <p>
-            <strong>Status:</strong> {selectedRegistration.status}
-          </p>
-          <p>
-            <strong>Submitted On:</strong> {selectedRegistration.registeredAt}
-          </p>
+            return (
+              <article key={reg.id} className="registration-item">
+                {event && <span className="event-category">{event.category}</span>}
+                <h3>{reg.eventTitle}</h3>
+                <p><strong>Date:</strong> {reg.eventDate}</p>
+                {event && <p><strong>Time:</strong> {event.time}</p>}
+                <p><strong>Venue:</strong> {reg.eventVenue}</p>
+                <p>
+                  <strong>Status:</strong> <span className="status-badge">{reg.status}</span>
+                </p>
+                <div className="registration-actions">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    aria-expanded={isOpen}
+                    onClick={() => setSelectedRegistration(isOpen ? null : reg)}
+                  >
+                    {isOpen ? 'Hide Details' : 'View Details'}
+                  </button>
+                  <Link to={`/events/${reg.eventId}`} className="btn-link">
+                    Event Page
+                  </Link>
+                </div>
+                {isOpen && (
+                  <div className="registration-details-panel">
+                    <p><strong>Registration ID:</strong> {reg.id}</p>
+                    <p><strong>Student Name:</strong> {reg.studentName}</p>
+                    <p><strong>Email:</strong> {reg.email}</p>
+                    <p><strong>Roll Number:</strong> {reg.rollNumber}</p>
+                    <p><strong>Department:</strong> {reg.department}</p>
+                    <p><strong>Year of Study:</strong> {reg.yearOfStudy}</p>
+                    <p><strong>Submitted On:</strong> {reg.registeredAt}</p>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

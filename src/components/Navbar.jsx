@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Calendar, Menu, X } from 'lucide-react';
 
+const NAV_LINKS = [
+  { to: '/', label: 'Home' },
+  { to: '/events', label: 'Browse Events' },
+  { to: '/my-registrations', label: 'My Registrations' },
+  { to: '/organizer', label: 'Organizer Dashboard' },
+];
+
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -11,8 +18,10 @@ function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
-          <Calendar size={20} />
-          <span>Campus Event Management System</span>
+          <span className="navbar-brand-icon">
+            <Calendar size={18} aria-hidden="true" />
+          </span>
+          <span>CampusConnect</span>
         </Link>
 
         <button
@@ -26,18 +35,11 @@ function Navbar() {
         </button>
 
         <nav className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-          <NavLink to="/" end onClick={closeMenu}>
-            Home
-          </NavLink>
-          <NavLink to="/events" onClick={closeMenu}>
-            Browse Events
-          </NavLink>
-          <NavLink to="/my-registrations" onClick={closeMenu}>
-            My Registrations
-          </NavLink>
-          <NavLink to="/organizer" onClick={closeMenu}>
-            Organizer Dashboard
-          </NavLink>
+          {NAV_LINKS.map(({ to, label }) => (
+            <NavLink key={to} to={to} end={to === '/'} onClick={closeMenu}>
+              {label}
+            </NavLink>
+          ))}
         </nav>
       </div>
     </header>

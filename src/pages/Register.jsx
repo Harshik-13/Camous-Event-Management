@@ -55,7 +55,7 @@ function Register() {
   const remainingSeats = Math.max(0, event.capacity - registeredCount);
 
   return (
-    <div className="page-container">
+    <div className="page-container register-page">
       <Link to={`/events/${event.id}`} className="back-link">
         &larr; Back to Event Details
       </Link>
@@ -79,8 +79,10 @@ function Register() {
         </div>
       )}
 
+      <div className="register-layout">
       <div className="summary-box">
         <h2>{event.title}</h2>
+        <p>{event.description}</p>
         <p>
           <strong>Date:</strong> {event.date} | <strong>Time:</strong> {event.time}
         </p>
@@ -99,6 +101,7 @@ function Register() {
         event={event}
         onSuccess={() => setCountRefresh((prev) => prev + 1)}
       />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { AlertCircle, Calendar, Clock, MapPin, User, Users } from 'lucide-react';
+import { AlertCircle, Calendar, CalendarDays, Clock, MapPin, User, Users } from 'lucide-react';
 import { getEventById, getEventRegistrationCount } from '../services/storage';
 
 function EventDetails() {
@@ -34,51 +34,53 @@ function EventDetails() {
         &larr; Back to Events
       </Link>
 
-      <div className="details-box">
-        <div className="event-card-top">
-          <span className="event-category">{event.category}</span>
-          <span className={`seats-badge ${isFull ? 'seats-full' : ''}`}>
-            <Users size={14} />
-            {isFull ? 'Event Full' : `${remainingSeats} seats remaining`}
-          </span>
-        </div>
-
+      <header className="page-header">
+        <span className="event-category">{event.category}</span>
         <h1>{event.title}</h1>
-        <p className="details-description">{event.description}</p>
+      </header>
 
-        <div className="details-info">
-          <p>
-            <Calendar size={16} /> <strong>Date:</strong> {event.date}
-          </p>
-          <p>
-            <Clock size={16} /> <strong>Time:</strong> {event.time}
-          </p>
-          <p>
-            <MapPin size={16} /> <strong>Venue:</strong> {event.venue}
-          </p>
-          <p>
-            <User size={16} /> <strong>Organizer:</strong> {event.organizer}
-          </p>
-          <p>
-            <Users size={16} /> <strong>Capacity:</strong> {event.capacity} seats
-          </p>
-          <p>
-            <strong>Registration Status:</strong> {registeredCount} registered /{' '}
-            {remainingSeats} seats remaining
-          </p>
+      <div className="details-layout">
+        <div>
+          <div className="details-banner">
+            <CalendarDays size={56} aria-hidden="true" />
+          </div>
+          <h2>About this event</h2>
+          <p className="details-description">{event.description}</p>
+          <div className="details-info">
+            <p>
+              <Calendar size={18} aria-hidden="true" /> <strong>Date:</strong> {event.date}
+            </p>
+            <p>
+              <Clock size={18} aria-hidden="true" /> <strong>Time:</strong> {event.time}
+            </p>
+            <p>
+              <MapPin size={18} aria-hidden="true" /> <strong>Venue:</strong> {event.venue}
+            </p>
+            <p>
+              <User size={18} aria-hidden="true" /> <strong>Organizer:</strong> {event.organizer}
+            </p>
+            <p>
+              <Users size={18} aria-hidden="true" /> <strong>Capacity:</strong> {event.capacity} seats
+            </p>
+          </div>
         </div>
 
-        <div className="details-actions">
+        <aside className="details-panel">
+          <h2>{isFull ? 'Registration closed' : 'Registration open'}</h2>
+          <p className="details-seats">{remainingSeats}</p>
+          <p>seats remaining</p>
+          <progress max={event.capacity} value={registeredCount} aria-label="Seats booked" />
+          <p>{registeredCount} registered of {event.capacity}</p>
           {isFull ? (
             <button type="button" className="btn-disabled" disabled>
-              Registration Closed (Event Full)
+              Event Full
             </button>
           ) : (
             <Link to={`/register/${event.id}`} className="btn-primary">
-              Register for Event
+              Register Now
             </Link>
           )}
-        </div>
+        </aside>
       </div>
     </div>
   );
