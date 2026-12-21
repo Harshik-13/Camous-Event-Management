@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, User, Users } from 'lucide-react';
+import EventCountdown from './EventCountdown';
 import { getEventRegistrationCount } from '../services/storage';
+import { isEventUpcoming } from '../utils/eventTime';
 
 function EventCard({ event, registeredCount }) {
   const shortDescription =
@@ -12,6 +14,7 @@ function EventCard({ event, registeredCount }) {
     registeredCount ?? getEventRegistrationCount(event.id);
   const remainingSeats = Math.max(0, event.capacity - currentRegisteredCount);
   const isFull = remainingSeats === 0;
+  const isUpcoming = isEventUpcoming(event);
 
   return (
     <div className="event-card">
@@ -27,6 +30,8 @@ function EventCard({ event, registeredCount }) {
             {isFull ? 'Event Full' : `${remainingSeats} seats left`}
           </span>
         </div>
+
+        <EventCountdown event={event} variant="compact" />
 
         <h3>{event.title}</h3>
         <p className="event-description">{shortDescription}</p>
@@ -47,7 +52,9 @@ function EventCard({ event, registeredCount }) {
           <Link to={`/events/${event.id}`} className="btn-link">
             View Details
           </Link>
-          {isFull ? (
+          {!isUpcoming ? (
+            <span className="btn-disabled">Ended</span>
+          ) : isFull ? (
             <span className="btn-disabled">Full</span>
           ) : (
             <Link to={`/register/${event.id}`} className="btn-primary">

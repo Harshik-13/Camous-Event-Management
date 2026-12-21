@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import EventList from '../components/EventList';
 import { EVENT_CATEGORIES } from '../data/events';
 import { getEvents } from '../services/storage';
+import { getEventStartDate, isEventUpcoming } from '../utils/eventTime';
 
 function Home() {
   const allEvents = useMemo(() => getEvents(), []);
@@ -17,8 +18,9 @@ function Home() {
 
   const upcomingEvents = useMemo(
     () =>
-      [...allEvents]
-        .sort((a, b) => a.date.localeCompare(b.date))
+      allEvents
+        .filter((event) => isEventUpcoming(event))
+        .sort((a, b) => getEventStartDate(a) - getEventStartDate(b))
         .slice(0, 3),
     [allEvents]
   );
@@ -61,7 +63,10 @@ function Home() {
           <h2>Upcoming Events</h2>
           <Link to="/events">View all events</Link>
         </div>
-        <EventList events={upcomingEvents} />
+        <EventList
+          events={upcomingEvents}
+          emptyMessage="No upcoming campus events right now. Check back soon or browse past events."
+        />
       </section>
     </div>
   );

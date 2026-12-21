@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { AlertCircle, Calendar, Clock, MapPin, User, Users } from 'lucide-react';
+import EventCountdown from '../components/EventCountdown';
 import { getEventById, getEventRegistrationCount } from '../services/storage';
+import { isEventUpcoming } from '../utils/eventTime';
 
 function EventDetails() {
   const { id } = useParams();
@@ -27,6 +29,7 @@ function EventDetails() {
   const registeredCount = getEventRegistrationCount(event.id);
   const remainingSeats = Math.max(0, event.capacity - registeredCount);
   const isFull = remainingSeats === 0;
+  const isUpcoming = isEventUpcoming(event);
 
   return (
     <div className="page-container">
@@ -44,6 +47,7 @@ function EventDetails() {
         </div>
 
         <h1>{event.title}</h1>
+        <EventCountdown event={event} variant="panel" />
         <p className="details-description">{event.description}</p>
 
         <div className="details-info">
@@ -69,7 +73,11 @@ function EventDetails() {
         </div>
 
         <div className="details-actions">
-          {isFull ? (
+          {!isUpcoming ? (
+            <button type="button" className="btn-disabled" disabled>
+              Event Ended
+            </button>
+          ) : isFull ? (
             <button type="button" className="btn-disabled" disabled>
               Registration Closed (Event Full)
             </button>
