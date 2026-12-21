@@ -1,15 +1,11 @@
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  getEventRegistrationCount,
-  isDuplicateRegistration,
   saveRegistration,
+  isDuplicateRegistration,
 } from '../services/storage';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ROLL_REGEX = /^[A-Za-z0-9-]+$/;
-
-function RegistrationForm({ event, onSuccess }) {
+function RegistrationForm({ event }) {
   const [formData, setFormData] = useState({
     studentName: '',
     email: '',
@@ -18,80 +14,66 @@ function RegistrationForm({ event, onSuccess }) {
     yearOfStudy: '1st Year',
   });
 
+  const [statusMessage, setStatusMessage] = useState('');
+  const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState({});
-  const [submitError, setSubmitError] = useState('');
-  const [confirmedRegistration, setConfirmedRegistration] = useState(null);
-
-  const registeredCount = event ? getEventRegistrationCount(event.id) : 0;
-  const isFull = event ? registeredCount >= event.capacity : false;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-    if (submitError) {
-      setSubmitError('');
-    }
-  };
 
-  const validate = () => {
-    const nextErrors = {};
-
-    if (!formData.studentName.trim()) {
-      nextErrors.studentName = 'Student name is required.';
-    }
-
-    const trimmedEmail = formData.email.trim();
-    if (!trimmedEmail) {
-      nextErrors.email = 'Student email is required.';
-    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      nextErrors.email = 'Please enter a valid email address.';
-    }
-
-    const trimmedRoll = formData.rollNumber.trim();
-    if (!trimmedRoll) {
-      nextErrors.rollNumber = 'Roll number is required.';
-    } else if (!ROLL_REGEX.test(trimmedRoll) || trimmedRoll.length < 3) {
-      nextErrors.rollNumber = 'Enter a valid alphanumeric roll number (min 3 characters).';
-    }
-
-    if (!formData.department.trim()) {
-      nextErrors.department = 'Department is required.';
-    }
-
-    if (!formData.yearOfStudy.trim()) {
-      nextErrors.yearOfStudy = 'Please select your year of study.';
-    }
-
-    return nextErrors;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setSubmitError('');
 
-    if (!event) {
-      setSubmitError('Please select a valid event before registering.');
+    const newErrors = {};
+
+    if (!formData.studentName.trim()) {
+      newErrors.studentName = 'Student name is required.';
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required.';
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
+      newErrors.email = 'Enter a valid email address.';
+    }
+
+    if (!formData.rollNumber.trim()) {
+      newErrors.rollNumber = 'Roll number is required.';
+    } else if (!/^[a-zA-Z0-9-]+$/.test(formData.rollNumber.trim())) {
+      newErrors.rollNumber = 'Enter a valid roll number.';
+    }
+
+    if (!formData.department.trim()) {
+      newErrors.department = 'Department is required.';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setStatusMessage('Please correct the errors in the form.');
+      setIsSuccess(false);
       return;
     }
 
-    const validationErrors = validate();
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
+    setErrors({});
 
-    if (getEventRegistrationCount(event.id) >= event.capacity) {
-      setSubmitError('This event has reached full capacity. Registration is closed.');
-      return;
-    }
-
-    if (isDuplicateRegistration(event.id, formData.email, formData.rollNumber)) {
-      setSubmitError(
-        'You have already registered for this event with this email or roll number.'
+    if (
+      isDuplicateRegistration(
+        event.id,
+        formData.email,
+        formData.rollNumber
+      )
+    ) {
+      setStatusMessage(
+        'You have already registered for this event.'
       );
+      setIsSuccess(false);
       return;
     }
 
@@ -100,60 +82,22 @@ function RegistrationForm({ event, onSuccess }) {
       ...formData,
     });
 
-    if (!result.success) {
-      setSubmitError(result.message);
-      return;
-    }
+    setStatusMessage(result.message);
+    setIsSuccess(result.success);
 
-    setConfirmedRegistration(result.registration);
-    setErrors({});
-    setFormData({
-      studentName: '',
-      email: '',
-      rollNumber: '',
-      department: '',
-      yearOfStudy: '1st Year',
-    });
-
-    if (onSuccess) {
-      onSuccess(result.registration);
+    if (result.success) {
+      setFormData({
+        studentName: '',
+        email: '',
+        rollNumber: '',
+        department: '',
+        yearOfStudy: '1st Year',
+      });
     }
   };
 
-  if (confirmedRegistration) {
-    return (
-      <div className="form-success">
-        <h3>Registration Confirmed</h3>
-        <p>
-          You are registered for <strong>{confirmedRegistration.eventTitle}</strong>.
-        </p>
-        <p>
-          <strong>Registration ID:</strong> {confirmedRegistration.id}
-        </p>
-        <p>
-          <strong>Student:</strong> {confirmedRegistration.studentName} (
-          {confirmedRegistration.rollNumber})
-        </p>
-        <div className="success-actions">
-          <Link to="/my-registrations" className="btn-primary">
-            View My Registrations
-          </Link>
-          <Link to="/events" className="btn-secondary">
-            Browse More Events
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <form className="basic-form" onSubmit={handleSubmit} noValidate>
-      {isFull && (
-        <div className="form-error">
-          This event has reached full capacity ({event.capacity} seats). Registration is closed.
-        </div>
-      )}
-
+    <form className="basic-form" onSubmit={handleSubmit}>
       <div className="form-group">
         <label htmlFor="studentName">Student Name</label>
         <input
@@ -163,9 +107,8 @@ function RegistrationForm({ event, onSuccess }) {
           value={formData.studentName}
           onChange={handleChange}
           placeholder="Enter full name"
-          disabled={isFull}
         />
-        {errors.studentName && <span className="field-error">{errors.studentName}</span>}
+        {errors.studentName && <p className="error-message">{errors.studentName}</p>}
       </div>
 
       <div className="form-group">
@@ -177,9 +120,8 @@ function RegistrationForm({ event, onSuccess }) {
           value={formData.email}
           onChange={handleChange}
           placeholder="student@college.edu"
-          disabled={isFull}
         />
-        {errors.email && <span className="field-error">{errors.email}</span>}
+        {errors.email && <p className="error-message">{errors.email}</p>}
       </div>
 
       <div className="form-group">
@@ -191,9 +133,8 @@ function RegistrationForm({ event, onSuccess }) {
           value={formData.rollNumber}
           onChange={handleChange}
           placeholder="e.g., CS2024001"
-          disabled={isFull}
         />
-        {errors.rollNumber && <span className="field-error">{errors.rollNumber}</span>}
+        {errors.rollNumber && <p className="error-message">{errors.rollNumber}</p>}
       </div>
 
       <div className="form-group">
@@ -205,9 +146,8 @@ function RegistrationForm({ event, onSuccess }) {
           value={formData.department}
           onChange={handleChange}
           placeholder="e.g., Computer Science"
-          disabled={isFull}
         />
-        {errors.department && <span className="field-error">{errors.department}</span>}
+        {errors.department && <p className="error-message">{errors.department}</p>}
       </div>
 
       <div className="form-group">
@@ -217,21 +157,23 @@ function RegistrationForm({ event, onSuccess }) {
           name="yearOfStudy"
           value={formData.yearOfStudy}
           onChange={handleChange}
-          disabled={isFull}
         >
           <option value="1st Year">1st Year</option>
           <option value="2nd Year">2nd Year</option>
           <option value="3rd Year">3rd Year</option>
           <option value="4th Year">4th Year</option>
         </select>
-        {errors.yearOfStudy && <span className="field-error">{errors.yearOfStudy}</span>}
       </div>
 
-      <button type="submit" className="btn-primary" disabled={isFull}>
-        {isFull ? 'Event Full' : 'Submit Registration'}
+      <button type="submit" className="btn-primary">
+        Submit Registration
       </button>
 
-      {submitError && <p className="form-error">{submitError}</p>}
+      {statusMessage && (
+        <p className={isSuccess ? 'success-message' : 'error-message'}>
+          {statusMessage}
+        </p>
+      )}
     </form>
   );
 }

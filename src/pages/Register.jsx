@@ -1,104 +1,91 @@
-import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { AlertCircle } from 'lucide-react';
+
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import RegistrationForm from '../components/RegistrationForm';
-import {
-  getEventById,
-  getEventRegistrationCount,
-  getEvents,
-} from '../services/storage';
+import { getEventById, getEvents } from '../services/storage';
 
 function Register() {
   const { id } = useParams();
-  const events = useMemo(() => getEvents(), []);
-  const [selectedEventId, setSelectedEventId] = useState(
-    () => id || events[0]?.id || ''
-  );
-  const [, setCountRefresh] = useState(0);
+  const navigate = useNavigate();
+  const events = getEvents();
 
-  const event = id ? getEventById(id) : getEventById(selectedEventId);
+  const [selectedEventId, setSelectedEventId] = useState('');
+
+  const event = id ? getEventById(id) : null;
+  const selectedEvent = events.find(
+    (item) => item.id === selectedEventId
+  );
 
   if (id && !event) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <AlertCircle size={32} />
-          <h1>Event Not Found</h1>
-          <p>
-            No event matches the ID <strong>{id}</strong>. It may have been removed
-            or the link may be incorrect.
-          </p>
-          <Link to="/events" className="btn-primary">
-            Browse Events
-          </Link>
-        </div>
+        <h1>Event Registration</h1>
+        <p>Selected event was not found.</p>
+        <Link to="/events">Browse Events</Link>
       </div>
     );
   }
 
-  if (!event) {
+  if (!id && !selectedEvent) {
     return (
       <div className="page-container">
-        <div className="empty-state">
-          <AlertCircle size={32} />
-          <h1>No Events Available</h1>
-          <p>There are currently no campus events open for registration.</p>
-          <Link to="/organizer" className="btn-primary">
-            Go to Organizer Dashboard
-          </Link>
-        </div>
+        <h1>Event Registration</h1>
+
+        <p>Select an event to register:</p>
+
+        <select
+          value={selectedEventId}
+          onChange={(e) => setSelectedEventId(e.target.value)}
+        >
+          <option value="">-- Select Event --</option>
+
+          {events.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+
+        <button
+          className="btn-primary"
+          disabled={!selectedEventId}
+          onClick={() => navigate(`/register/${selectedEventId}`)}
+        >
+          Continue to Registration
+        </button>
+
+        <p>
+          <Link to="/events">Browse All Events</Link>
+        </p>
       </div>
     );
   }
 
-  const registeredCount = getEventRegistrationCount(event.id);
-  const remainingSeats = Math.max(0, event.capacity - registeredCount);
+  const currentEvent = event || selectedEvent;
 
   return (
     <div className="page-container">
-      <Link to={`/events/${event.id}`} className="back-link">
+      <Link to={`/events/${currentEvent.id}`} className="back-link">
         &larr; Back to Event Details
       </Link>
 
       <h1>Event Registration</h1>
 
-      {!id && events.length > 1 && (
-        <div className="form-group event-selector">
-          <label htmlFor="eventSelect">Select Event</label>
-          <select
-            id="eventSelect"
-            value={selectedEventId}
-            onChange={(e) => setSelectedEventId(e.target.value)}
-          >
-            {events.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title} ({item.date})
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
       <div className="summary-box">
-        <h2>{event.title}</h2>
+        <h2>{currentEvent.title}</h2>
+
         <p>
-          <strong>Date:</strong> {event.date} | <strong>Time:</strong> {event.time}
+          <strong>Date:</strong> {currentEvent.date} |
+          <strong> Time:</strong> {currentEvent.time}
         </p>
+
         <p>
-          <strong>Venue:</strong> {event.venue} | <strong>Organizer:</strong>{' '}
-          {event.organizer}
-        </p>
-        <p>
-          <strong>Availability:</strong> {registeredCount} registered /{' '}
-          {remainingSeats} seats remaining (Capacity: {event.capacity})
+          <strong>Venue:</strong> {currentEvent.venue} |
+          <strong> Organizer:</strong> {currentEvent.organizer}
         </p>
       </div>
 
-      <RegistrationForm
-        key={event.id}
-        event={event}
-        onSuccess={() => setCountRefresh((prev) => prev + 1)}
-      />
+      <RegistrationForm event={currentEvent} />
     </div>
   );
 }

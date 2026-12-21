@@ -1,11 +1,29 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import EventList from '../components/EventList';
 import { EVENT_CATEGORIES } from '../data/events';
 import { getEvents } from '../services/storage';
+import { getEventStartDate, isEventUpcoming } from '../utils/eventTime';
 
 function Home() {
-  const allEvents = getEvents();
-  const upcomingEvents = allEvents.slice(0, 3);
+  const allEvents = useMemo(() => getEvents(), []);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map();
+    for (const event of allEvents) {
+      counts.set(event.category, (counts.get(event.category) || 0) + 1);
+    }
+    return counts;
+  }, [allEvents]);
+
+  const upcomingEvents = useMemo(
+    () =>
+      allEvents
+        .filter((event) => isEventUpcoming(event))
+        .sort((a, b) => getEventStartDate(a) - getEventStartDate(b))
+        .slice(0, 3),
+    [allEvents]
+  );
 
   return (
     <div className="page-container">
@@ -34,7 +52,7 @@ function Home() {
               to={`/events?category=${encodeURIComponent(category)}`}
               className="category-item"
             >
-              {category}
+              {category} ({categoryCounts.get(category) || 0})
             </Link>
           ))}
         </div>
@@ -45,7 +63,10 @@ function Home() {
           <h2>Upcoming Events</h2>
           <Link to="/events">View all events</Link>
         </div>
-        <EventList events={upcomingEvents} />
+        <EventList
+          events={upcomingEvents}
+          emptyMessage="No upcoming campus events right now. Check back soon or browse past events."
+        />
       </section>
     </div>
   );
